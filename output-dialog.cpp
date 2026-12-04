@@ -306,7 +306,6 @@ OutputDialog::OutputDialog(QDialog *parent, QStringList _otherNames) : QDialog(p
 	stackedWidget->addWidget(WizardInfoTwitter());
 	stackedWidget->addWidget(WizardInfoUnknown());
 	stackedWidget->addWidget(WizardInfoTwitch());
-	stackedWidget->addWidget(WizardInfoTrovo());
 	stackedWidget->addWidget(WizardInfoTikTok());
 	stackedWidget->addWidget(WizardInfoFacebook());
 
@@ -369,8 +368,6 @@ OutputDialog::OutputDialog(QDialog *parent, QString name, QString server, QStrin
 		layout->addWidget(WizardInfoTikTok(true));
 	} else if (outputServer.contains(QString::fromUtf8(".pscp.tv"))) { // twitter
 		layout->addWidget(WizardInfoTwitter(true));
-	} else if (outputServer.contains(QString::fromUtf8("livepush.trovo.live"))) { // trovo
-		layout->addWidget(WizardInfoTrovo(true));
 	} else if (outputServer.contains(QString::fromUtf8(".fbcdn.net")) ||
 		   outputServer.contains(QString::fromUtf8(".facebook.com"))) { // facebook
 		layout->addWidget(WizardInfoFacebook(true));
@@ -422,7 +419,6 @@ QWidget *OutputDialog::WizardServicePage()
 	// row 2
 	auto rowTwo = new QHBoxLayout;
 
-	rowTwo->addWidget(selectionButton("Trovo", platformIconTrovo, 6));
 	rowTwo->addWidget(selectionButton("X (Twitter)", platformIconTwitter, 3));
 	rowTwo->addWidget(selectionButton("Kick", platformIconKick, 1));
 	rowTwo->addWidget(selectionButton(obs_module_text("OtherService"), platformIconUnknown, 4));
@@ -834,90 +830,6 @@ QWidget *OutputDialog::WizardInfoTwitch(bool edit)
 					     outputNameField->text().toUtf8().constData());
 					outputName = outputNameField->text();
 					outputServer = serverSelection->currentData().toString();
-					outputKey = outputKeyField->text();
-					validateOutputs(confirmButton);
-				}
-			});
-	}
-
-	return page;
-}
-
-QWidget *OutputDialog::WizardInfoTrovo(bool edit)
-{
-	auto page = new QWidget(this);
-	page->setStyleSheet("padding: 0px; margin: 0px;");
-
-	// Layout
-	auto pageLayout = new QVBoxLayout;
-	pageLayout->setSpacing(12);
-
-	// Heading
-	auto title = new QLabel(QString::fromUtf8(obs_module_text("TrovoServiceInfo")));
-	title->setWordWrap(true);
-	title->setTextFormat(Qt::RichText);
-	pageLayout->addWidget(title);
-
-	// Content
-	auto contentLayout = new QVBoxLayout;
-
-	// Confirm button - initialised here so we can set state in form input connects
-	auto confirmButton = generateButton(QString(obs_module_text(edit ? "SaveOutput" : "CreateOutput")));
-
-	// Form
-	auto formLayout = new QFormLayout;
-	formLayout->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
-	formLayout->setLabelAlignment(Qt::AlignRight | Qt::AlignTrailing | Qt::AlignVCenter);
-	formLayout->setSpacing(12);
-
-	// Output name
-	auto outputNameField = generateOutputNameField("TrovoOutput", confirmButton, edit);
-	formLayout->addRow(generateFormLabel("OutputName"), outputNameField);
-
-	// Server field
-	auto serverSelection = generateOutputServerField(confirmButton, true, edit);
-	serverSelection->setText("rtmp://livepush.trovo.live/live/");
-
-	formLayout->addRow(generateFormLabel("TrovoServer"), serverSelection);
-
-	// Server info
-	formLayout->addWidget(generateInfoLabel("TrovoServerInfo"));
-
-	// Server key
-	auto outputKeyField = generateOutputKeyField(confirmButton, edit);
-	formLayout->addRow(generateFormLabel("TrovoStreamKey"), outputKeyField);
-
-	// Server key info
-	formLayout->addWidget(generateInfoLabel("TrovoStreamKeyInfo"));
-
-	contentLayout->addLayout(formLayout);
-
-	// spacing
-	auto spacer = new QSpacerItem(1, 20, QSizePolicy::Minimum, QSizePolicy::MinimumExpanding);
-	contentLayout->addSpacerItem(spacer);
-
-	pageLayout->addLayout(contentLayout);
-
-	// back button
-	auto serviceButton = edit ? nullptr : generateBackButton();
-
-	// Controls layout
-	auto controlsLayout = generateWizardButtonLayout(confirmButton, serviceButton, edit);
-
-	// confirm button (initialised above so we can set state)
-	connect(confirmButton, &QPushButton::clicked, [this] { acceptOutputs(); });
-
-	// Hook it all together
-	pageLayout->addLayout(controlsLayout, 1);
-	page->setLayout(pageLayout);
-
-	// Defaults for when we're changed to
-	if (!edit) {
-		connect(stackedWidget, &QStackedWidget::currentChanged,
-			[this, outputNameField, serverSelection, outputKeyField, confirmButton] {
-				if (stackedWidget->currentIndex() == 6) {
-					outputName = outputNameField->text();
-					outputServer = serverSelection->text();
 					outputKey = outputKeyField->text();
 					validateOutputs(confirmButton);
 				}

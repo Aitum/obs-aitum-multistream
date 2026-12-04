@@ -23,7 +23,6 @@ private:
 	QWidget *WizardInfoTwitter(bool edit = false);
 	QWidget *WizardInfoUnknown(bool edit = false);
 	QWidget *WizardInfoTwitch(bool edit = false);
-	QWidget *WizardInfoTrovo(bool edit = false);
 	QWidget *WizardInfoTikTok(bool edit = false);
 	QWidget *WizardInfoFacebook(bool edit = false);
 
@@ -33,7 +32,6 @@ private:
 	QIcon platformIconKick = QIcon(":/aitum/media/kick.png");
 	QIcon platformIconTikTok = QIcon(":/aitum/media/tiktok.png");
 	QIcon platformIconTwitter = QIcon(":/aitum/media/twitter.png");
-	QIcon platformIconTrovo = QIcon(":/aitum/media/trovo.png");
 	QIcon platformIconFacebook = QIcon(":/aitum/media/facebook.png");
 	QIcon platformIconUnknown = QIcon(":/aitum/media/unknown.png");
 

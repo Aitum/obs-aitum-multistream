@@ -89,7 +89,8 @@ QIcon ConfigUtils::getPlatformIconFromEndpoint(QString endpoint)
 		return QIcon(":/aitum/media/kick.png");
 	} else if (endpoint.contains(QString::fromUtf8(".tiktokcdn"))) { // tiktok
 		return QIcon(":/aitum/media/tiktok.png");
-	} else if (endpoint.contains(QString::fromUtf8(".pscp.tv"))) { // twitter
+	} else if (endpoint.contains(QString::fromUtf8(".pscp.tv")) ||
+		   endpoint.contains(QString::fromUtf8(".live.x.com"))) { // twitter
 		return QIcon(":/aitum/media/twitter.png");
 	} else if (endpoint.contains(QString::fromUtf8(".facebook.com")) ||
 		   endpoint.contains(QString::fromUtf8(".fbcdn.net"))) { // facebook

@@ -1,20 +1,21 @@
 #include "output-dialog.hpp"
 
+#include "obs-module.h"
+#include "stream-key-input.hpp"
+#include "util/platform.h"
+#include <obs-frontend-api.h>
+#include <QAbstractButton>
+#include <QComboBox>
 #include <QDialog>
-#include <QVBoxLayout>
+#include <QFormLayout>
 #include <QHBoxLayout>
 #include <QLabel>
-#include <QStackedWidget>
-#include <QPushButton>
-#include <QAbstractButton>
-#include <QToolButton>
-#include <QFormLayout>
-#include <QComboBox>
 #include <QLineEdit>
+#include <QPushButton>
 #include <QSizePolicy>
-#include "obs-module.h"
-#include "util/platform.h"
-#include "stream-key-input.hpp"
+#include <QStackedWidget>
+#include <QToolButton>
+#include <QVBoxLayout>
 
 // Reset output values, e.g. when user hits the back button
 void OutputDialog::resetOutputs()
@@ -114,12 +115,15 @@ QComboBox *OutputDialog::generateOutputServerCombo(std::string service, QPushBut
 	combo->setMinimumHeight(30);
 	combo->setStyleSheet("padding: 4px 8px;");
 
+	obs_data_t *rawOptions = nullptr;
+
 	if (service == "Twitch") {
 		auto twitch_cache = obs_module_get_config_path(obs_get_module("rtmp-services"), "twitch_ingests.json");
 		if (twitch_cache) {
 			auto json = obs_data_create_from_json_file(twitch_cache);
 			bfree(twitch_cache);
-			combo->addItem(QString::fromUtf8("Default"), QString::fromUtf8("rtmp://live.twitch.tv/app"));
+			combo->addItem(QString::fromUtf8(obs_frontend_get_locale_string("Default")),
+				       QString::fromUtf8("rtmp://live.twitch.tv/app"));
 			auto ingests = obs_data_get_array(json, "ingests");
 			obs_data_array_enum(
 				ingests,
@@ -133,9 +137,15 @@ QComboBox *OutputDialog::generateOutputServerCombo(std::string service, QPushBut
 			obs_data_array_release(ingests);
 			obs_data_release(json);
 		}
+	} else if (service == "Twitter") {
+		combo->addItem(QString::fromUtf8(obs_frontend_get_locale_string("Default")),
+			       QString::fromUtf8("rtmps://a.live.x.com/x"));
+		//rawOptions = getService("X");
 	}
 
-	auto rawOptions = getService(service);
+	if (!rawOptions) {
+		rawOptions = getService(service);
+	}
 
 	// turn raw options into actual selectable options
 	if (rawOptions != nullptr) {
@@ -144,7 +154,9 @@ QComboBox *OutputDialog::generateOutputServerCombo(std::string service, QPushBut
 
 		for (size_t idx = 0; idx < totalServers; idx++) {
 			auto item = obs_data_array_item(servers, idx);
-			combo->addItem(obs_data_get_string(item, "name"), obs_data_get_string(item, "url"));
+			auto name = obs_data_get_string(item, "name");
+			auto url = obs_data_get_string(item, "url");
+			combo->addItem(name, url);
 		}
 	}
 
@@ -366,7 +378,8 @@ OutputDialog::OutputDialog(QDialog *parent, QString name, QString server, QStrin
 		layout->addWidget(WizardInfoKick(true));
 	} else if (outputServer.contains(QString::fromUtf8(".tiktokcdn-"))) { // tiktok
 		layout->addWidget(WizardInfoTikTok(true));
-	} else if (outputServer.contains(QString::fromUtf8(".pscp.tv"))) { // twitter
+	} else if (outputServer.contains(QString::fromUtf8(".pscp.tv")) ||
+		   outputServer.contains(QString::fromUtf8(".live.x.com"))) { // twitter
 		layout->addWidget(WizardInfoTwitter(true));
 	} else if (outputServer.contains(QString::fromUtf8(".fbcdn.net")) ||
 		   outputServer.contains(QString::fromUtf8(".facebook.com"))) { // facebook
@@ -954,8 +967,9 @@ QWidget *OutputDialog::WizardInfoFacebook(bool edit)
 
 	// Server field
 	auto serverSelection = generateOutputServerField(confirmButton, false, edit);
-	if (!edit)
+	if (!edit) {
 		serverSelection->setText("rtmps://rtmp-api.facebook.com:443/rtmp/");
+	}
 
 	formLayout->addRow(generateFormLabel("FacebookServer"), serverSelection);
 

@@ -95,6 +95,8 @@ QIcon ConfigUtils::getPlatformIconFromEndpoint(QString endpoint)
 	} else if (endpoint.contains(QString::fromUtf8(".facebook.com")) ||
 		   endpoint.contains(QString::fromUtf8(".fbcdn.net"))) { // facebook
 		return QIcon(":/aitum/media/facebook.png");
+	} else if (endpoint.contains(QString::fromUtf8(".vimeo.com"))) { // vimeo
+		return QIcon(":/aitum/media/vimeo.png");
 	} else { // unknown
 		return QIcon(":/aitum/media/unknown.png");
 	}

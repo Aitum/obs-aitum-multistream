@@ -576,6 +576,7 @@ void MultistreamDock::LoadSettingsFile()
 			if (!duplicate) {
 				obs_data_set_string(current_config, "name", profile);
 				bfree(profile);
+				blog(LOG_INFO, "[Aitum Multistream] rename profile '%s' to '%s'", profile_name, profile);
 				return;
 			}
 		}
@@ -621,6 +622,7 @@ void MultistreamDock::LoadSettingsFile()
 			obs_data_release(t);
 			obs_data_set_string(pd, "name", profile);
 			obs_data_array_push_back(profiles, pd);
+			blog(LOG_INFO, "[Aitum Multistream] duplicate profile '%s' to '%s'", duplicate, profile);
 			break;
 		}
 		obs_data_release(t);

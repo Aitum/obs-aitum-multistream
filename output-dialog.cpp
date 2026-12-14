@@ -39,7 +39,9 @@ void OutputDialog::validateOutputs(QPushButton *confirmButton)
 		confirmButton->setEnabled(false);
 	} else if (outputServer.isEmpty()) {
 		confirmButton->setEnabled(false);
-	} else if (outputKey.isEmpty()) {
+	} else if (outputKey.isEmpty() && !outputServer.contains("whip", Qt::CaseInsensitive) &&
+		   !outputServer.startsWith("srt://", Qt::CaseInsensitive) &&
+		   !outputServer.startsWith("rist://", Qt::CaseInsensitive)) {
 		confirmButton->setEnabled(false);
 	} else {
 		confirmButton->setEnabled(true);
